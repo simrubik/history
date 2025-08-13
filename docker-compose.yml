@@ -1,0 +1,36 @@
+services:
+
+  app:
+    build:
+      context: .
+    container_name: history
+    depends_on:
+      - postgres
+    ports:
+      - "8081:8081"
+    environment:
+#      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/betvictor
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    networks:
+      betvictor-net:
+    restart: on-failure
+
+  # PostgreSQL database
+  postgres:
+    image: postgres:14
+    container_name: postgres
+    environment:
+      POSTGRES_DB: betvictor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - betvictor-net
+
+networks:
+  betvictor-net:
+    driver: bridge
